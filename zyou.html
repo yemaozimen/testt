@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>自由落体高度计算器</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2980, #26d0ce);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            margin: 20px 0;
+        }
+        
+        header {
+            background: linear-gradient(to right, #2c3e50, #4a6491);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .content {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 30px;
+        }
+        
+        .formula-section {
+            flex: 1;
+            min-width: 300px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .calculator-section {
+            flex: 1;
+            min-width: 300px;
+            padding: 20px;
+            border-left: 2px dashed #e0e0e0;
+        }
+        
+        .formula-box {
+            background: linear-gradient(135deg, #f5f7fa, #c3cfe2);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 20px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .formula {
+            font-size: 2.8rem;
+            font-weight: bold;
+            color: #1a2980;
+            margin: 15px 0;
+        }
+        
+        .formula-desc {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #444;
+        }
+        
+        .input-group {
+            margin-bottom: 25px;
+        }
+        
+        label {
+            display: block;
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+        
+        .input-container {
+            position: relative;
+        }
+        
+        input {
+            width: 100%;
+            padding: 15px 20px;
+            font-size: 1.2rem;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+        
+        input:focus {
+            border-color: #26d0ce;
+            box-shadow: 0 0 0 3px rgba(38, 208, 206, 0.2);
+            outline: none;
+        }
+        
+        .unit {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.1rem;
+            color: #777;
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 16px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .calculate-btn {
+            background: linear-gradient(to right, #1a2980, #26d0ce);
+            color: white;
+        }
+        
+        .calculate-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 15px rgba(26, 41, 128, 0.3);
+        }
+        
+        .reset-btn {
+            background-color: #f8f9fa;
+            color: #666;
+            border: 2px solid #ddd;
+        }
+        
+        .reset-btn:hover {
+            background-color: #e9ecef;
+        }
+        
+        .result-box {
+            background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 30px;
+            text-align: center;
+            display: none;
+        }
+        
+        .result-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #1a2980;
+            margin-bottom: 10px;
+        }
+        
+        .result-value {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #1a2980;
+            margin: 10px 0;
+        }
+        
+        .result-unit {
+            font-size: 1.3rem;
+            color: #444;
+        }
+        
+        .explanation {
+            font-size: 1.1rem;
+            color: #555;
+            line-height: 1.6;
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        .explanation h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .footer {
+            text-align: center;
+            color: white;
+            padding: 20px;
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        
+        .g-value {
+            display: inline-block;
+            background-color: #1a2980;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                flex-direction: column;
+            }
+            
+            .calculator-section {
+                border-left: none;
+                border-top: 2px dashed #e0e0e0;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .formula {
+                font-size: 2.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-calculator"></i> 自由落体高度计算器</h1>
+            <p class="subtitle">根据公式 h = ½gt² 计算物体下落的高度或所需时间 (g = 9.8 m/s²)</p>
+        </header>
+        
+        <div class="content">
+            <div class="formula-section">
+                <h2>物理公式</h2>
+                <div class="formula-box">
+                    <div class="formula">h = ½gt²</div>
+                    <p class="formula-desc">
+                        其中：<br>
+                        <strong>h</strong> = 下落高度 (米)<br>
+                        <strong>g</strong> = 重力加速度 = <span class="g-value">9.8 m/s²</span><br>
+                        <strong>t</strong> = 下落时间 (秒)
+                    </p>
+                </div>
+                
+                <div class="explanation">
+                    <h3><i class="fas fa-lightbulb"></i> 如何使用计算器</h3>
+                    <p>1. 输入下落时间来计算下落高度</p>
+                    <p>2. 输入下落高度来计算所需时间</p>
+                    <p>3. 点击"计算"按钮获得结果</p>
+                    <p>4. 点击"重置"按钮清除所有输入和结果</p>
+                </div>
+            </div>
+            
+            <div class="calculator-section">
+                <h2>计算器</h2>
+                <div class="input-group">
+                    <label for="time"><i class="far fa-clock"></i> 下落时间 (t)</label>
+                    <div class="input-container">
+                        <input type="number" id="time" placeholder="输入下落时间（秒）" min="0" step="0.1">
+                        <span class="unit">秒 (s)</span>
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="height"><i class="fas fa-mountain"></i> 下落高度 (h)</label>
+                    <div class="input-container">
+                        <input type="number" id="height" placeholder="输入下落高度（米）" min="0" step="0.1">
+                        <span class="unit">米 (m)</span>
+                    </div>
+                </div>
+                
+                <div class="buttons">
+                    <button class="calculate-btn" id="calculate">
+                        <i class="fas fa-calculator"></i> 计算
+                    </button>
+                    <button class="reset-btn" id="reset">
+                        <i class="fas fa-redo"></i> 重置
+                    </button>
+                </div>
+                
+                <div class="result-box" id="resultBox">
+                    <div class="result-title" id="resultTitle">计算结果</div>
+                    <div class="result-value" id="resultValue">0</div>
+                    <div class="result-unit" id="resultUnit">米</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="footer">
+        <p>自由落体高度计算器 | 根据公式 h = ½gt² 计算 | g = 9.8 m/s²</p>
+        <p>© 2025  爱跑步的夜猫子们| 仅供学习使用</p>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const timeInput = document.getElementById('time');
+            const heightInput = document.getElementById('height');
+            const calculateBtn = document.getElementById('calculate');
+            const resetBtn = document.getElementById('reset');
+            const resultBox = document.getElementById('resultBox');
+            const resultTitle = document.getElementById('resultTitle');
+            const resultValue = document.getElementById('resultValue');
+            const resultUnit = document.getElementById('resultUnit');
+            
+            const g = 9.8; // 重力加速度
+            
+            // 计算按钮点击事件
+            calculateBtn.addEventListener('click', function() {
+                const time = parseFloat(timeInput.value);
+                const height = parseFloat(heightInput.value);
+                
+                // 如果两个输入框都为空
+                if (isNaN(time) && isNaN(height)) {
+                    alert('请输入时间或高度值！');
+                    return;
+                }
+                
+                // 如果两个输入框都有值，优先使用时间计算高度
+                if (!isNaN(time) && !isNaN(height)) {
+                    const calculatedHeight = 0.5 * g * Math.pow(time, 2);
+                    const diff = Math.abs(calculatedHeight - height);
+                    
+                    if (diff < 0.1) {
+                        showResult(`下落时间 ${time.toFixed(2)} 秒对应的高度是 ${calculatedHeight.toFixed(2)} 米`, 
+                                  calculatedHeight.toFixed(2), '米');
+                    } else {
+                        // 如果两个值不一致，询问用户
+                        if (confirm('您输入的时间和高度值不一致。您希望：\n\n点击"确定"使用时间计算高度\n点击"取消"使用高度计算时间')) {
+                            // 使用时间计算高度
+                            const h = 0.5 * g * Math.pow(time, 2);
+                            showResult(`下落时间 ${time.toFixed(2)} 秒对应的高度是 ${h.toFixed(2)} 米`, 
+                                      h.toFixed(2), '米');
+                        } else {
+                            // 使用高度计算时间
+                            const t = Math.sqrt(2 * height / g);
+                            showResult(`下落高度 ${height.toFixed(2)} 米需要的时间是 ${t.toFixed(2)} 秒`, 
+                                      t.toFixed(2), '秒');
+                        }
+                    }
+                } 
+                // 如果只输入了时间
+                else if (!isNaN(time) && isNaN(height)) {
+                    if (time < 0) {
+                        alert('时间不能为负数！');
+                        return;
+                    }
+                    
+                    const h = 0.5 * g * Math.pow(time, 2);
+                    showResult(`下落时间 ${time.toFixed(2)} 秒对应的高度是 ${h.toFixed(2)} 米`, 
+                              h.toFixed(2), '米');
+                } 
+                // 如果只输入了高度
+                else if (isNaN(time) && !isNaN(height)) {
+                    if (height < 0) {
+                        alert('高度不能为负数！');
+                        return;
+                    }
+                    
+                    const t = Math.sqrt(2 * height / g);
+                    showResult(`下落高度 ${height.toFixed(2)} 米需要的时间是 ${t.toFixed(2)} 秒`, 
+                              t.toFixed(2), '秒');
+                }
+            });
+            
+            // 重置按钮点击事件
+            resetBtn.addEventListener('click', function() {
+                timeInput.value = '';
+                heightInput.value = '';
+                resultBox.style.display = 'none';
+            });
+            
+            // 显示结果的函数
+            function showResult(titleText, valueText, unitText) {
+                resultTitle.textContent = titleText;
+                resultValue.textContent = valueText;
+                resultUnit.textContent = unitText;
+                resultBox.style.display = 'block';
+                
+                // 添加动画效果
+                resultBox.style.animation = 'none';
+                setTimeout(() => {
+                    resultBox.style.animation = 'fadeIn 0.5s';
+                }, 10);
+            }
+            
+            // 监听输入框的按键事件（按Enter键触发计算）
+            timeInput.addEventListener('keyup', function(event) {
+                if (event.key === 'Enter') {
+                    calculateBtn.click();
+                }
+            });
+            
+            heightInput.addEventListener('keyup', function(event) {
+                if (event.key === 'Enter') {
+                    calculateBtn.click();
+                }
+            });
+            
+            // 添加一个CSS动画
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes fadeIn {
+                    from { opacity: 0; transform: translateY(10px); }
+                    to { opacity: 1; transform: translateY(0); }
+                }
+            `;
+            document.head.appendChild(style);
+        });
+    </script>
+</body>
+</html>
